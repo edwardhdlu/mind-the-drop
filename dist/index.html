@@ -37,8 +37,22 @@ let day
 function localDay(date=new Date()){
  return date.getFullYear()*10000+(date.getMonth()+1)*100+date.getDate()
 }
-function dateLabel(){
- return new Date(Math.floor(day/10000),Math.floor(day/100)%100-1,day%100).toLocaleDateString('en-US',{month:'short',day:'numeric'})
+function parsePuzzleDate(value){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return null
+ const date=new Date(value+'T00:00:00Z')
+ if(!Number.isFinite(date.getTime()) || date.toISOString().slice(0,10)!==value)return null
+ return Number(value.replaceAll('-',''))
+}
+const pinnedDay=parsePuzzleDate(new URLSearchParams(location.search).get('date'))
+function puzzleDay(){return pinnedDay??localDay()}
+function isoDay(){
+ const digits=String(day).padStart(8,'0')
+ return digits.slice(0,4)+'-'+digits.slice(4,6)+'-'+digits.slice(6)
+}
+function dateLabel(withYear=pinnedDay!==null){
+ return new Date(isoDay()+'T00:00:00Z').toLocaleDateString('en-US',{
+  timeZone:'UTC',month:'short',day:'numeric',year:withYear?'numeric':undefined
+ })
 }
 Object.assign(data,extraTopics)
 const pools={}
@@ -356,12 +370,12 @@ async function finalHop(){
  finish()
 }
 function shareText(){
- const date=dateLabel()+', '+Math.floor(day/10000)
+ const date=dateLabel(true)
  const hp=remainingHP()
  const result=hp+' HP'+(hp===100?' · Perfect run!':hp===0?' · Ghost finish':'')
  const finishIcon=hp===100?'🏁⭐':hp?'🏁':'💀'
  const icons=records.map(r=>r.loss?'🟧':r.d<0?'🟦':'🟩')
- return ['Mind the Drop · '+date,result,icons.join('')+' '+finishIcon,'https://edwardhdlu.github.io/mind-the-drop/'].join('\n')
+ return ['Mind the Drop · '+date,result,icons.join('')+' '+finishIcon,'https://edwardhdlu.github.io/mind-the-drop/?date='+isoDay()].join('\n')
 }
 async function copyResult(event){
  const button=event.currentTarget,text=shareText()
@@ -388,13 +402,13 @@ function finish(){
   localStorage.setItem(key,best)
  }catch{}
  card.innerHTML='<div class="label">'+(totalDamage>=100?'Ghost finish':totalDamage?'Remaining HP':'★ Perfect run! ★')+'</div><h2>'+score+' HP</h2><p>Best for '+dateLabel()+' · '+best+' HP</p><button id="share">Share score</button>'+records.map(({h,d,loss,v},i)=>'<details><summary>'+qs[i].name+'</summary><p>'+qs[i].label+'<br>'+fmt(v,qs[i].unit)+'<br>'+source(qs[i])+'</p></details><div class="row summary"><b>Bar '+(i+1)+'</b><span>'+h+'m</span><span>'+(d<0?'↑ ':'↓ ')+Math.abs(d)+'m</span><span>'+loss+' dmg</span></div>').join('')+'<div class="row summary"><b>Final hop</b><span>↓ '+height+'m</span><span>'+damage(height)+' dmg</span></div><button id="again" class="cta">Replay daily challenge</button>'
- if(day!==localDay())$('again').textContent='Play today’s challenge'
+ if(day!==puzzleDay())$('again').textContent='Play today’s challenge'
  $('share').onclick=copyResult
  $('again').onclick=start
 }
-function start(){totalDamage=0;heights=[100];records=[];day=localDay();qs=questions(day);draw();ask()}
+function start(){totalDamage=0;heights=[100];records=[];day=puzzleDay();qs=questions(day);draw();ask()}
 function refreshDay(){
- if(day===localDay())return
+ if(day===puzzleDay())return
  if(phase==='done')$('again').textContent='Play today’s challenge'
  if(phase==='ask'&&!records.length&&!$('answer').value)start()
 }
