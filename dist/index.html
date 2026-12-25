@@ -10,7 +10,8 @@ summary{cursor:pointer;color:#215c7e;margin-top:9px}a{color:#165584}.hist{gap:1p
 <header><h1>MIND THE <span>DROP</span></h1><div class="row"><div class="row health"><span id="hp">♥</span><div class="meter"><div id="fill"></div></div><b id="life">100 HP</b></div><button id="help" aria-label="How to play">How to play</button></div></header>
 <main><div id="world"><svg id="stage" viewBox="0 0 760 590" role="img" aria-label="A climber on a high ledge and five platform positions"></svg></div><aside id="card" aria-live="polite"></aside></main>
 <dialog id="manual"><h2>Copy your result</h2><p>Clipboard access is unavailable. Select and copy the text below.</p><textarea readonly rows="6" aria-label="Shareable result"></textarea><form method="dialog"><button class="cta">Done</button></form></dialog>
-<dialog id="rules"><h2>Five bars to safety</h2><p>Start on the floating platform at 100 m. Your first pick builds bar one. The daily challenge resets at local midnight. Each day brings one film, one TV show and three world facts. After bar five you automatically hop to the ground. The same fall damage applies. Survive that landing to score. Your score is the height of your fifth bar. Lower wins, and 0 m is perfect. Pick a name from the list. Each of the other 50 entries with a strictly lower value adds 2 m. Ties share a height. Aim for the suggested percentile or another safe landing. The lowest entry gives 0 m.</p><p>For example, beating 41 of 50 values builds an 82 m bar. From 100 m, that’s an 18 m drop.</p><p>Drops of up to 20 m are safe. Every extra 2 m costs 5 HP. A 30 m drop costs 25 HP, 40 m costs 50 HP and 50 m costs 75 HP. A drop of 60 m or more is fatal. Climbing costs no health. </p><p>Film runtimes and reported budgets come from Vega’s archived movies dataset. TV episode counts exclude specials. Series spans count elapsed days from premiere to finale.</p><p><a href="https://www.tvmaze.com/api" target="_blank" rel="noopener">TVmaze</a> · CC BY-SA 4.0 · <a href="https://github.com/vega/vega-datasets/blob/main/data/movies.json" target="_blank" rel="noopener">Vega movies</a> · <a href="https://data.worldbank.org/" target="_blank" rel="noopener">World Bank Open Data</a> · CC BY 4.0</p><form method="dialog"><button class="cta">Got it</button></form></dialog>
+<dialog id="rules"><h2>Five bars to safety</h2><p>Start on the floating platform at 100 m. Your first pick builds bar one. The daily challenge resets at local midnight. Each day brings one film, one TV show, one country question and two of these themes — sports, games, food, science, cars and cities. After bar five you automatically hop to the ground. The same fall damage applies. Survive that landing to score. Your score is the height of your fifth bar. Lower wins, and 0 m is perfect. Pick a name from the list. Each of the other 50 entries with a strictly lower value adds 2 m. Ties share a height. Aim for the suggested percentile or another safe landing. The lowest entry gives 0 m.</p><p>For example, beating 41 of 50 values builds an 82 m bar. From 100 m, that’s an 18 m drop.</p><p>Drops of up to 20 m are safe. Every extra 2 m costs 5 HP. A 30 m drop costs 25 HP, 40 m costs 50 HP and 50 m costs 75 HP. A drop of 60 m or more is fatal. Climbing costs no health. </p><p>Film runtimes and reported budgets come from Vega’s archived movies dataset. TV episode counts exclude specials. Series spans count elapsed days from premiere to finale.</p><p><a href="https://www.tvmaze.com/api" target="_blank" rel="noopener">TVmaze</a> · CC BY-SA 4.0 · <a href="https://github.com/vega/vega-datasets/blob/main/data/movies.json" target="_blank" rel="noopener">Vega movies</a> · <a href="https://data.worldbank.org/" target="_blank" rel="noopener">World Bank Open Data</a> · CC BY 4.0</p><form method="dialog"><button class="cta">Got it</button></form></dialog>
+<script src="topics.js"></script>
 <script>
 const $=id=>document.getElementById(id),card=$('card'),stage=$('stage')
 // World Development Indicators. Each topic uses a single year across the same 51 countries.
@@ -25,6 +26,11 @@ function localDay(date=new Date()){
 function dateLabel(){
  return new Date(Math.floor(day/10000),Math.floor(day/100)%100-1,day%100).toLocaleDateString('en-US',{month:'short',day:'numeric'})
 }
+Object.assign(data,extraTopics)
+const pools={}
+for(const [key,topic] of Object.entries(extraTopics)){
+ (pools[topic.group]??=[]).push(key)
+}
 function questions(seed){
  // A deterministic shuffle keeps replaying today's puzzle independent of animation randomness.
  function random(){
@@ -36,21 +42,22 @@ function questions(seed){
   return list
  }
 
- const world=shuffle(Object.keys(data).filter(key=>!data[key].group)).slice(0,3)
- const daily=shuffle([...world,random()<.5?'runtime':'budget',random()<.5?'episodes':'span'])
+ const world=shuffle(Object.keys(data).filter(key=>!data[key].group)).slice(0,1)
+ const extras=shuffle(Object.values(pools)).slice(0,2).map(pool=>pool[Math.floor(random()*pool.length)])
+ const daily=shuffle([...world,...extras,random()<.5?'runtime':'budget',random()<.5?'episodes':'span'])
  return daily.map(code=>{
   const {label,unit,year,rows,group='countries'}=data[code]
-  const noun=group==='films'?'film':group==='shows'?'TV show':'country'
-  const credit=group==='films'?'Vega movies':group==='shows'?'TVmaze':'World Bank'
+  const noun=data[code].noun||(group==='films'?'film':group==='shows'?'TV show':'country')
+  const credit=data[code].credit||(group==='films'?'Vega movies':group==='shows'?'TVmaze':'World Bank')
   const title=({episodes:'Number of TV episodes',span:'Days from TV premiere to finale',budget:'Film production budget',runtime:'Film running time'})[code]||label
   return {code,label:title,unit,year,rows,group,noun,credit}
  })
 }
 function choose(q,chosen){
  const [id,name,value,release]=chosen
- const url=q.group==='films'?'https://github.com/vega/vega-datasets/blob/main/data/movies.json':
+ const url=data[q.code].link||(q.group==='films'?'https://github.com/vega/vega-datasets/blob/main/data/movies.json':
   q.group==='shows'?tvLinks[id]+'/episodes':
-  'https://api.worldbank.org/v2/country/'+id+'/indicator/'+q.code+'?date='+q.year+'&format=json'
+  'https://api.worldbank.org/v2/country/'+id+'/indicator/'+q.code+'?date='+q.year+'&format=json')
  Object.assign(q,{name,url,year:release||q.year,values:q.rows.filter(row=>row!==chosen).map(row=>row[2])})
  jump(value)
 }
@@ -114,7 +121,7 @@ function ask(){
  const ordering=q.rows.slice().sort((a,b)=>a[1].localeCompare(b[1],'en'))
  const normalize=t=>t.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'')
  const name=r=>r[1]+(r[3]&&q.group==='films'?' ('+r[3]+')':'')
- card.innerHTML=head(i)+'<h2>'+title+'</h2><p>Pick a '+q.noun+' near the <b>'+ordinal(target)+' percentile</b> among 51 '+q.group+'.</p><div class="row target"><span>Safe landing</span><b>'+Math.max(0,h-SAFE)+'–'+h+' m</b></div><form id="guess"><label class="entry"><input id="answer" type="search" autocomplete="off" placeholder="Search '+q.group+'" aria-label="Search '+q.group+'"></label><div id="choices" role="group" aria-label="Choose a '+q.noun+'"></div><button class="cta" id="lock" disabled>Lock in</button></form><p class="note">Each lower value adds 2 m. Lowest finish wins.</p>'
+ card.innerHTML=head(i)+'<h2>'+title+'</h2><p>Pick '+(q.noun==='element'?'an ':'a ')+q.noun+' near the <b>'+ordinal(target)+' percentile</b> among 51 '+q.group+'.</p><div class="row target"><span>Safe landing</span><b>'+Math.max(0,h-SAFE)+'–'+h+' m</b></div><form id="guess"><label class="entry"><input id="answer" type="search" autocomplete="off" placeholder="Search '+q.group+'" aria-label="Search '+q.group+'"></label><div id="choices" role="group" aria-label="Choose a '+q.noun+'"></div><button class="cta" id="lock" disabled>Lock in</button></form><p class="note">Each lower value adds 2 m. Lowest finish wins.</p>'
  let selected
  const field=$('answer'),list=$('choices'),lock=$('lock')
  function filter(){
@@ -220,7 +227,7 @@ function addProgress(){
 }
 function finish(){
  phase='done'
- const score=heights[5],landed=heights.length===7,key='dropHop'+day
+ const score=heights[5],landed=heights.length===7,key='dropMix'+day
  let best=hp?score:null
  try{
   const previous=localStorage.getItem(key)
