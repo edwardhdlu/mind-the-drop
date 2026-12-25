@@ -6,7 +6,7 @@ summary{cursor:pointer;color:#215c7e;margin-top:9px}a{color:#165584}.hist{gap:1p
 <svg id="land" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
 <header><h1>MIND THE <span>DROP</span></h1><div class="row"><div class="row health"><span id="hp">♥</span><div class="meter"><div id="fill"></div></div><b id="life">100 HP</b></div><button id="help" aria-label="How to play">How to play</button></div></header>
 <main><div id="world"><svg id="stage" viewBox="0 0 760 590" role="img" aria-label="A climber on a high ledge and five platform positions"></svg></div><aside id="card" aria-live="polite"></aside></main>
-<dialog id="rules"><h2>Five bars to safety</h2><p>The daily challenge resets at local midnight. Each day brings one film, one TV show and three world facts. Finish five bars with HP left. Your score is the height of your fifth bar. Lower wins, and 0 m is perfect. Pick a name from the list. Each of the other 50 entries with a strictly lower value adds 2 m. Ties share a height. Aim for the suggested percentile or another safe landing. The lowest entry gives 0 m.</p><p>For example, beating 41 of 50 values builds an 82 m bar. From 100 m, that’s an 18 m drop.</p><p>Drops of up to 20 m are safe. Damage starts at 21 m. A 30 m drop costs 3 HP, 40 m costs 10 HP, 50 m costs 20 HP and 75 m costs 50 HP. Falling 100 m is fatal. Climbing costs no health. </p><p>Film runtimes and reported budgets come from Vega’s archived movies dataset. TV episode counts exclude specials. Series spans count elapsed days from premiere to finale.</p><p><a href="https://www.tvmaze.com/api" target="_blank" rel="noopener">TVmaze</a> · CC BY-SA 4.0 · <a href="https://github.com/vega/vega-datasets/blob/main/data/movies.json" target="_blank" rel="noopener">Vega movies</a> · <a href="https://data.worldbank.org/" target="_blank" rel="noopener">World Bank Open Data</a> · CC BY 4.0</p><form method="dialog"><button class="cta">Got it</button></form></dialog>
+<dialog id="rules"><h2>Five bars to safety</h2><p>The daily challenge resets at local midnight. Each day brings one film, one TV show and three world facts. Finish five bars with HP left. Your score is the height of your fifth bar. Lower wins, and 0 m is perfect. Pick a name from the list. Each of the other 50 entries with a strictly lower value adds 2 m. Ties share a height. Aim for the suggested percentile or another safe landing. The lowest entry gives 0 m.</p><p>For example, beating 41 of 50 values builds an 82 m bar. From 100 m, that’s an 18 m drop.</p><p>Drops of up to 20 m are safe. Damage starts at 21 m. A 26 m drop costs 9 HP, 30 m costs 25 HP and 36 m costs 64 HP. A drop of 40 m or more is fatal. Climbing costs no health. </p><p>Film runtimes and reported budgets come from Vega’s archived movies dataset. TV episode counts exclude specials. Series spans count elapsed days from premiere to finale.</p><p><a href="https://www.tvmaze.com/api" target="_blank" rel="noopener">TVmaze</a> · CC BY-SA 4.0 · <a href="https://github.com/vega/vega-datasets/blob/main/data/movies.json" target="_blank" rel="noopener">Vega movies</a> · <a href="https://data.worldbank.org/" target="_blank" rel="noopener">World Bank Open Data</a> · CC BY 4.0</p><form method="dialog"><button class="cta">Got it</button></form></dialog>
 <script>
 const $=id=>document.getElementById(id),card=$('card'),stage=$('stage')
 // World Development Indicators. Each topic uses a single year across the same 51 countries.
@@ -63,12 +63,8 @@ let hp,qs,heights,records,phase
 function percentile(v,a){return 2*a.filter(n=>n<v).length}
 function damage(d){
  if(d<=SAFE)return 0
- const curve=[[SAFE,0],[30,3],[40,10],[50,20],[75,50],[100,100]]
- for(let i=1;i<curve.length;i++){
-  const [x,y]=curve[i-1],[end,loss]=curve[i]
-  if(d<=end)return Math.max(1,Math.round(y+(loss-y)*(d-x)/(end-x)))
- }
- return 100
+ // Quadratic damage reaches full health at twice the safe distance.
+ return Math.min(100,Math.ceil((d-SAFE)**2/4))
 }
 function ordinal(n){return n+([11,12,13].includes(n)?'th':({1:'st',2:'nd',3:'rd'})[n%10]||'th')}
 function txt(x,y,t,c=''){return '<text class="'+c+'" x="'+x+'" y="'+y+'">'+t+'</text>'}
