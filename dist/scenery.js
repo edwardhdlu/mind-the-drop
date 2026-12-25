@@ -27,7 +27,7 @@ function landscape(){
   let noise=0
   for(let x=0;x<w;x++){
    noise=noise*.88+rng()*2-1
-   let y=horizon+j*h*.082-Math.abs(Math.sin(x*.023+j*1.7))*h*.15+Math.sin(x*.068+j)*6+noise
+   let y=horizon+j*horizon*.12-Math.abs(Math.sin(x*.023+j*1.7))*horizon*.22+Math.sin(x*.068+j)*6+noise
    box(['#96518f','#573979','#33275d'][j],x,y,1,h)
    if(j===0)box('#ee8b9a',x,y,1,1)
   }
