@@ -2,7 +2,7 @@
 
 [Play the daily challenge](https://edwardhdlu.github.io/mind-the-drop/)
 
-Build five platforms by picking percentile-ranked answers. Survive the final hop to score. Lower fifth-bar heights win.
+Build five platforms by picking percentile-ranked answers. Finish with as much HP as possible after the final hop. At 0 HP you keep playing as a ghost. A perfect run scores 100 HP.
 
 ## Local preview
 
