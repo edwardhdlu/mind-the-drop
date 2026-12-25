@@ -227,7 +227,7 @@ function shareText(){
  const icons=records.map((r,i)=>!hp&&!landed&&i===count-1?'💥':r.loss?'🟧':r.d<0?'🟦':'🟩')
  while(icons.length<5)icons.push('⬜')
  const hop=landed?'  '+(hp?'🏁':'💥'):''
- return ['Mind the Drop · '+date,result,icons.join('')+hop,'https://mind-the-drop-sky-84.carefreeigloo4.chatgpt.site'].join('\n')
+ return ['Mind the Drop · '+date,result,icons.join('')+hop,'https://edwardhdlu.github.io/mind-the-drop/'].join('\n')
 }
 async function copyResult(event){
  const button=event.currentTarget,text=shareText()
