@@ -112,7 +112,9 @@ function launchPad(){
  <path fill="#191330" d="M-46 0H46V36H33V43H-33V36H-46Z"/>
  <path fill="#ffca4b" d="M-42 3H42V31H-42Z"/>
  <path fill="#fff0a4" d="M-42 3H42V7H-42Z"/>
- <path fill="#64f7ef" d="M-26 39h11v8h-11zM15 39h11v8H15z"/>
+ <defs><g id="jet"><path fill="#26bbed" d="M-6 0H6V10H3V16H-3V10H-6Z"/><path fill="#bafff8" d="M-3 0H3V9H-3Z"/></g></defs>
+ <g transform="translate(-21 40)"><use class="exhaust" href="#jet"/></g>
+ <g transform="translate(21 40)"><use class="exhaust" href="#jet"/></g>
  <text y="25">START</text></g>`
 }
 function platform(i,h){
@@ -135,11 +137,11 @@ function draw(){
  g+=launchPad()
  heights.forEach((v,j)=>{if(j>0&&j<6)g+=platform(j,v)})
  g+='<g id="hero"><g id="body">'+sprite+'</g></g>'
- stage.innerHTML=g;pose(X(i),Y(h),0,hp?1:.26)
+ stage.innerHTML=g;stage.classList.toggle("docked",i===0);pose(X(i),Y(h),0,hp?1:.26)
  stage.setAttribute('aria-label','Start platform at 100m. Bars built: '+records.length+' of 5. Current height: '+h+'m.')
  $('life').textContent=hp+' HP';$('fill').style.width=hp+'%'
 }
-function pose(x,y,r,s){$('hero').setAttribute('transform','translate('+x+' '+y+') rotate('+r+') scale(1 '+s+')')}
+function pose(x,y,r,s){followJumper((x-X(0))/(X(6)-X(0)),(y-Y(100))/(Y(0)-Y(100)));$('hero').setAttribute('transform','translate('+x+' '+y+') rotate('+r+') scale(1 '+s+')')}
 function animate(ms,fn){return new Promise(resolve=>{let start=performance.now();function frame(now){let t=Math.min(1,(now-start)/ms);fn(t);if(t<1)requestAnimationFrame(frame);else resolve()}requestAnimationFrame(frame)})}
 function head(i){return '<div class="row"><div class="label">Daily · '+dateLabel()+' · '+(i+1)+' / 5</div><div id="steps">'+[0,1,2,3,4].map(j=>'<i class="'+(j<=i?'on':'')+'"></i>').join('')+'</div></div>'}
 function suggested(q,h,i){
@@ -190,8 +192,9 @@ async function jump(v){
  playCue('build')
  phase='moving';let i=records.length,from=heights.at(-1),h=percentile(v,qs[i].values),d=from-h,loss=damage(d)
  card.innerHTML=head(i)+'<h2>Building your bar…</h2><p>Starting height · '+from+'m</p>'
- stage.insertAdjacentHTML('beforeend','<g id="rise"></g>');stage.append($('hero'))
+ $('hero').insertAdjacentHTML('beforebegin','<g id="rise"></g>')
  await animate(730,t=>$('rise').innerHTML=platform(i+1,Math.round(h*(1-(1-t)**3))))
+ stage.classList.remove('docked')
  playCue('jump')
  await animate(540+Math.abs(d)*5,t=>pose(X(i)+99*(d<0?t*t*t:1-(1-t)**3),Y(from)+(Y(h)-Y(from))*(d>0?t*t:1-(1-t)**3)-160*t*(1-t),Math.sin(Math.PI*t)*12,1))
  playCue(loss?'damage':'land')
