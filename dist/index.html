@@ -21,11 +21,13 @@ summary{cursor:pointer;color:#215c7e;margin-top:9px}a{color:#165584}.hist{gap:1p
 <p><b>Get to the bottom alive.</b> Build five bars on your way down. Each answer’s percentile sets the bar’s height in meters.</p>
 <p><b>Drop up to 20m safely.</b> Each extra 2m adds 5 damage, up to 100 per drop.</p>
 <p><b>At 0 HP you become a ghost and keep playing.</b> Your score is the HP left after the final hop.</p>
-<details><summary>Data sources</summary><p>Film runtimes and reported budgets come from Vega’s archived movies dataset. TV episode counts exclude specials. Series spans count elapsed days from premiere to finale. Mammal sleep and weight come from ggplot2’s mammal dataset. Volcano elevations use the Plotly archive. Lake areas are estimates from Natural Earth map outlines and vary with water levels. Land speeds use the upper end of reported ranges on Wikipedia, where estimates vary. Mountain heights use Wikipedia’s highest mountains list. Bird measurements come from Stat2Data’s BirdNest dataset.</p><p>Dog weights use AKC male breed standards. Life expectancy comes from a 2024 UK study. Produce values are approximate per 100 g, using FDA serving labels and individual nutrition tables.</p><p>Other new categories use Wikipedia tables and individual entries. River lengths include tributaries along the longest route. Music certifications include singles and albums. Coasters include retired rides. Each answer links to its source.</p><p><a href="https://www.tvmaze.com/api" target="_blank" rel="noopener">TVmaze</a> · CC BY-SA 4.0 · <a href="https://github.com/vega/vega-datasets/blob/main/data/movies.json" target="_blank" rel="noopener">Vega movies</a> · <a href="https://data.worldbank.org/" target="_blank" rel="noopener">World Bank Open Data</a> · CC BY 4.0</p></details><form method="dialog"><button class="cta">Got it</button></form></dialog>
+<details><summary>Data sources</summary><p>Film figures and ratings use Vega’s archived movie data. Release years and Oscar nominations use the list of Academy Award winners. TV ratings use an IMDb snapshot. Emmy nominations come from the Television Academy. Season counts and episode lengths use TVmaze listings, which can include broadcast time slots. TV episode counts exclude specials. Series spans count elapsed days from premiere to finale. Mammal sleep and weight come from ggplot2’s mammal dataset. Volcano elevations use the Plotly archive. Lake areas are estimates from Natural Earth map outlines and vary with water levels. Land speeds use the upper end of reported ranges on Wikipedia, where estimates vary. Mountain heights use Wikipedia’s highest mountains list. Bird measurements come from Stat2Data’s BirdNest dataset.</p><p>Dog weights use AKC male breed standards. Life expectancy comes from a 2024 UK study. Produce values are approximate per 100 g, using FDA serving labels and individual nutrition tables.</p><p>Other new categories use Wikipedia tables and individual entries. River lengths include tributaries along the longest route. Music certifications include singles and albums. Coasters include retired rides. Each answer links to its source.</p><p><a href="https://www.tvmaze.com/api" target="_blank" rel="noopener">TVmaze</a> · CC BY-SA 4.0 · <a href="https://github.com/vega/vega-datasets/blob/main/data/movies.json" target="_blank" rel="noopener">Vega movies</a> · <a href="https://data.worldbank.org/" target="_blank" rel="noopener">World Bank Open Data</a> · CC BY 4.0</p></details><form method="dialog"><button class="cta">Got it</button></form></dialog>
 <script src="audio.js"></script>
 <script src="topics.js"></script>
 <script src="nature.js"></script>
 <script src="discovery.js"></script>
+<script src="entertainment.js"></script>
+<script src="schedule.js"></script>
 <script>
 const $=id=>document.getElementById(id),card=$('card'),stage=$('stage')
 // World Development Indicators. Each topic uses a single year across the same 51 countries.
@@ -54,7 +56,7 @@ function dateLabel(withYear=pinnedDay!==null){
   timeZone:'UTC',month:'short',day:'numeric',year:withYear?'numeric':undefined
  })
 }
-Object.assign(data,extraTopics)
+Object.assign(data,extraTopics,entertainmentTopics)
 const pools={}
 for(const [key,topic] of Object.entries(extraTopics)){
  (pools[topic.group]??=[]).push(key)
@@ -62,30 +64,7 @@ for(const [key,topic] of Object.entries(extraTopics)){
 // Relative draw weights for specialist categories. Other groups default to 1.
 const categoryWeights={elements:0.25,birds:0.25,volcanoes:0.25}
 function questions(seed){
- // A deterministic shuffle keeps replaying today's puzzle independent of animation randomness.
- function random(){
-  seed=(Math.imul(1664525,seed)+1013904223)>>>0
-  return seed/4294967296
- }
- function shuffle(list){
-  for(let i=list.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[list[i],list[j]]=[list[j],list[i]]}
-  return list
- }
-
- const world=shuffle(Object.keys(data).filter(key=>!data[key].group)).slice(0,1)
- // Draw without replacement so each category appears at most once.
- let available=Object.keys(pools).map(group=>({pool:pools[group],weight:categoryWeights[group]??1}))
- const extras=[]
- while(extras.length<3){
-  let ticket=random()*available.reduce((sum,item)=>sum+item.weight,0)
-  const index=available.findIndex(item=>(ticket-=item.weight)<0)
-  const [{pool,weight}]=available.splice(index,1)
-  // Once a rare category is drawn, only regular categories remain eligible.
-  if(weight<1)available=available.filter(item=>item.weight>=1)
-  extras.push(pool[Math.floor(random()*pool.length)])
- }
- const entertainment=random()<.5?['runtime','budget']:['episodes','span']
- const daily=shuffle([...world,...extras,entertainment[Math.floor(random()*entertainment.length)]])
+ const daily=dailyCodes(seed,data,pools,categoryWeights)
  return daily.map(code=>{
   const {label,unit,year,rows,group='countries'}=data[code]
   const noun=data[code].noun||(group==='films'?'film':group==='shows'?'TV show':'country')
@@ -265,7 +244,7 @@ const barComparisons={
 function pickPrompt(q){
  const noun=q.group==='films'?'movie':q.noun
  const article=/^(element|island)$/.test(noun)?'an':'a'
- return 'Pick '+article+' '+noun+'. The '+barComparisons[q.code]+', the taller your bar.'
+ return 'Pick '+article+' '+noun+'. The '+(data[q.code].comparison||barComparisons[q.code])+', the taller your bar.'
 }
 function ask(){
  phase='ask'
