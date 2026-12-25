@@ -42,13 +42,13 @@ h2{font:normal clamp(34px,3vw,48px)/.95 var(--pixel);letter-spacing:0;color:#fff
 @media(max-width:900px){header{height:72px}header button,.health{font-size:20px;padding:6px 8px}header .row{gap:12px}h1{font-size:clamp(26px,7.4vw,48px)}#hp{width:16px;height:15px}aside{padding:17px;width:97%}h2{font-size:31px}.label{font-size:19px}.target{font-size:21px;padding:7px 10px}.target b{font-size:22px}#stage .tick,#stage text{font-size:29px}.cta{font-size:22px}}
 @media(max-width:540px){header button{font-size:0}header button:after{content:'?';font-size:20px}header .health{gap:5px}#world{margin-bottom:7px}}
 /* Arcade marquee */
-header h1{display:flex;align-items:center;gap:.14em;font:normal clamp(48px,6vw,76px)/.7 var(--pixel);transform:skewX(-8deg);filter:drop-shadow(0 4px #120e29)}
-header h1 svg{width:.93em}
-header h1 span{color:#fff2cc;font-size:.42em;letter-spacing:.13em;text-shadow:none}
-header h1 strong{display:block;font:normal 2.42em/.76 var(--pixel);letter-spacing:.035em;color:#82f9df;text-shadow:0 .055em #286692}
+header h1{display:flex;align-items:center;gap:.18em;font:normal clamp(44px,5vw,70px)/1 var(--pixel);transform:skewX(-6deg);filter:drop-shadow(0 3px #120e29);white-space:nowrap;max-width:none}
+header h1 svg{width:.8em;flex:none;transform:skewX(6deg)}
+header h1 span{color:#fff2cc;letter-spacing:.015em;text-shadow:0 .055em #975376}
+header h1 strong{font-weight:normal;color:#82f9df;text-shadow:0 .055em #286692}
 #sound{display:grid;place-items:center;padding:10px}
 #sound::after,#sound[aria-pressed=true] #muted,#sound[aria-pressed=false] #waves{display:none}
 #sound[aria-pressed=true]{color:var(--ice)}
 #stage .safe-text{dominant-baseline:central}
-@media(max-width:900px){#sound{padding:5px}header h1{font-size:clamp(36px,10vw,54px)}}
-@media(max-width:380px){header .row{gap:7px}header h1{font-size:31px}#sound svg{width:17px}}
+@media(max-width:900px){#sound{padding:5px}header h1{font-size:clamp(21px,7vw,46px)}}
+@media(max-width:380px){header{gap:8px}header .health{white-space:nowrap;font-size:18px;padding-inline:5px}header .row{gap:7px}header h1{font-size:6.6vw}#sound svg{width:17px}}
