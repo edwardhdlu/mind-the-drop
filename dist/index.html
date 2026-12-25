@@ -81,7 +81,9 @@ function choose(q,chosen){
  Object.assign(q,{name,url,year:release||q.year,values:q.rows.filter(row=>row!==chosen).map(row=>row[2]).sort((a,b)=>a-b)})
  jump(value)
 }
-const fmt=(n,unit)=>unit==='AD'?String(n):n.toLocaleString('en-US',{maximumFractionDigits:3})+' '+unit
+// Use the regular digit from the surrounding font instead of a fallback glyph.
+const formatArea=text=>text.replaceAll('km²','km<sup>2</sup>')
+const fmt=(n,unit)=>unit==='AD'?String(n):n.toLocaleString('en-US',{maximumFractionDigits:3})+' '+formatArea(unit)
 const source=q=>'<a target="_blank" rel="noopener" href="'+q.url+'">'+q.credit+' · '+q.name+(q.year?' · '+q.year:'')+'</a>'
 function makeSprite(ghost){
  const ink={x:'#150f2a',y:'#ffcc36',o:'#ed7628',w:'#fff9d8',r:'#ff4059',d:'#a72154',b:'#3458ad',c:'#60e7ea',n:'#201a47'}
@@ -249,7 +251,7 @@ function pickPrompt(q){
 function ask(){
  phase='ask'
  const i=records.length,q=qs[i],h=heights.at(-1),target=suggested(q,h,i)
- const title=q.label+(q.year?' · '+q.year:'')
+ const title=formatArea(q.label)+(q.year?' · '+q.year:'')
  const ordering=q.rows.slice().sort((a,b)=>a[1].localeCompare(b[1],'en'))
  const normalize=t=>t.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'')
  const name=r=>r[1]+(r[3]&&q.group==='films'?' ('+r[3]+')':'')
@@ -328,7 +330,7 @@ async function jump(v){
  }
  phase='reveal'
  let q=qs[i]
- card.innerHTML=head(i)+'<h2>Bar height · '+h+'m</h2><p><b>'+q.name+'</b><br>'+q.label+' · '+fmt(v,q.unit)+'</p>'+histogram(v,q)+'<div class="target '+(loss?'bad':'')+'"><b>'+(d<0?'Climbed '+(-d):'Dropped '+d)+'m</b> · '+(totalDamage>=100 && totalDamage-loss<100?'0 HP · Keep going as a ghost!':loss?'+'+loss+' damage':d>0?'Safe landing!':'No damage')+'</div><button class="cta" id="next">'+(i===4?'Final hop':'Next question')+'</button><p class="note">'+source(q)+'</p>'
+ card.innerHTML=head(i)+'<h2>Bar height · '+h+'m</h2><p><b>'+q.name+'</b><br>'+formatArea(q.label)+' · '+fmt(v,q.unit)+'</p>'+histogram(v,q)+'<div class="target '+(loss?'bad':'')+'"><b>'+(d<0?'Climbed '+(-d):'Dropped '+d)+'m</b> · '+(totalDamage>=100 && totalDamage-loss<100?'0 HP · Keep going as a ghost!':loss?'+'+loss+' damage':d>0?'Safe landing!':'No damage')+'</div><button class="cta" id="next">'+(i===4?'Final hop':'Next question')+'</button><p class="note">'+source(q)+'</p>'
  if(i===4){
   const button=$('next'),cost=damage(h)
   button.textContent='Take final hop · '+h+'m · '+cost+' damage'
@@ -380,7 +382,7 @@ function finish(){
   if(previous!==null)best=Math.max(score,Number(previous))
   localStorage.setItem(key,best)
  }catch{}
- card.innerHTML='<div class="label">'+(totalDamage>=100?'Ghost finish':totalDamage?'Remaining HP':'★ Perfect run! ★')+'</div><h2>'+score+' HP</h2><p>Best for '+dateLabel()+' · '+best+' HP</p><button id="share">Share score</button>'+records.map(({h,d,loss,v},i)=>'<details><summary>'+qs[i].name+'</summary><p>'+qs[i].label+'<br>'+fmt(v,qs[i].unit)+'<br>'+source(qs[i])+'</p></details><div class="row summary"><b>Bar '+(i+1)+'</b><span>'+h+'m</span><span>'+(d<0?'↑ ':'↓ ')+Math.abs(d)+'m</span><span>'+loss+' dmg</span></div>').join('')+'<div class="row summary"><b>Final hop</b><span>↓ '+height+'m</span><span>'+damage(height)+' dmg</span></div><button id="again" class="cta">Replay daily challenge</button>'
+ card.innerHTML='<div class="label">'+(totalDamage>=100?'Ghost finish':totalDamage?'Remaining HP':'★ Perfect run! ★')+'</div><h2>'+score+' HP</h2><p>Best for '+dateLabel()+' · '+best+' HP</p><button id="share">Share score</button>'+records.map(({h,d,loss,v},i)=>'<details><summary>'+qs[i].name+'</summary><p>'+formatArea(qs[i].label)+'<br>'+fmt(v,qs[i].unit)+'<br>'+source(qs[i])+'</p></details><div class="row summary"><b>Bar '+(i+1)+'</b><span>'+h+'m</span><span>'+(d<0?'↑ ':'↓ ')+Math.abs(d)+'m</span><span>'+loss+' dmg</span></div>').join('')+'<div class="row summary"><b>Final hop</b><span>↓ '+height+'m</span><span>'+damage(height)+' dmg</span></div><button id="again" class="cta">Replay daily challenge</button>'
  if(day!==puzzleDay())$('again').textContent='Play today’s challenge'
  $('share').onclick=copyResult
  $('again').onclick=start
