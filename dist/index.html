@@ -10,7 +10,7 @@ summary{cursor:pointer;color:#215c7e;margin-top:9px}a{color:#165584}.hist{gap:1p
 <header><h1>MIND THE <span>DROP</span></h1><div class="row"><div class="row health"><span id="hp">♥</span><div class="meter"><div id="fill"></div></div><b id="life">100 HP</b></div><button id="help" aria-label="How to play">How to play</button></div></header>
 <main><div id="world"><svg id="stage" viewBox="0 0 760 590" role="img" aria-label="A climber on a high ledge and five platform positions"></svg></div><aside id="card" aria-live="polite"></aside></main>
 <dialog id="manual"><h2>Copy your result</h2><p>Clipboard access is unavailable. Select and copy the text below.</p><textarea readonly rows="6" aria-label="Shareable result"></textarea><form method="dialog"><button class="cta">Done</button></form></dialog>
-<dialog id="rules"><h2>Five bars to safety</h2><p>The daily challenge resets at local midnight. Each day brings one film, one TV show and three world facts. After bar five you automatically hop to the ground. The same fall damage applies. Survive that landing to score. Your score is the height of your fifth bar. Lower wins, and 0 m is perfect. Pick a name from the list. Each of the other 50 entries with a strictly lower value adds 2 m. Ties share a height. Aim for the suggested percentile or another safe landing. The lowest entry gives 0 m.</p><p>For example, beating 41 of 50 values builds an 82 m bar. From 100 m, that’s an 18 m drop.</p><p>Drops of up to 20 m are safe. Damage starts at 21 m. A 30 m drop costs 7 HP, 40 m costs 25 HP and 50 m costs 57 HP. A drop of 60 m or more is fatal. Climbing costs no health. </p><p>Film runtimes and reported budgets come from Vega’s archived movies dataset. TV episode counts exclude specials. Series spans count elapsed days from premiere to finale.</p><p><a href="https://www.tvmaze.com/api" target="_blank" rel="noopener">TVmaze</a> · CC BY-SA 4.0 · <a href="https://github.com/vega/vega-datasets/blob/main/data/movies.json" target="_blank" rel="noopener">Vega movies</a> · <a href="https://data.worldbank.org/" target="_blank" rel="noopener">World Bank Open Data</a> · CC BY 4.0</p><form method="dialog"><button class="cta">Got it</button></form></dialog>
+<dialog id="rules"><h2>Five bars to safety</h2><p>Start on the floating platform at 100 m. Your first pick builds bar one. The daily challenge resets at local midnight. Each day brings one film, one TV show and three world facts. After bar five you automatically hop to the ground. The same fall damage applies. Survive that landing to score. Your score is the height of your fifth bar. Lower wins, and 0 m is perfect. Pick a name from the list. Each of the other 50 entries with a strictly lower value adds 2 m. Ties share a height. Aim for the suggested percentile or another safe landing. The lowest entry gives 0 m.</p><p>For example, beating 41 of 50 values builds an 82 m bar. From 100 m, that’s an 18 m drop.</p><p>Drops of up to 20 m are safe. Damage starts at 21 m. A 30 m drop costs 7 HP, 40 m costs 25 HP and 50 m costs 57 HP. A drop of 60 m or more is fatal. Climbing costs no health. </p><p>Film runtimes and reported budgets come from Vega’s archived movies dataset. TV episode counts exclude specials. Series spans count elapsed days from premiere to finale.</p><p><a href="https://www.tvmaze.com/api" target="_blank" rel="noopener">TVmaze</a> · CC BY-SA 4.0 · <a href="https://github.com/vega/vega-datasets/blob/main/data/movies.json" target="_blank" rel="noopener">Vega movies</a> · <a href="https://data.worldbank.org/" target="_blank" rel="noopener">World Bank Open Data</a> · CC BY 4.0</p><form method="dialog"><button class="cta">Got it</button></form></dialog>
 <script>
 const $=id=>document.getElementById(id),card=$('card'),stage=$('stage')
 // World Development Indicators. Each topic uses a single year across the same 51 countries.
@@ -71,6 +71,15 @@ function damage(d){
 }
 function ordinal(n){return n+([11,12,13].includes(n)?'th':({1:'st',2:'nd',3:'rd'})[n%10]||'th')}
 function txt(x,y,t,c=''){return '<text class="'+c+'" x="'+x+'" y="'+y+'">'+t+'</text>'}
+function launchPad(){
+ return `<g id="launch" transform="translate(${X(0)} ${Y(100)})" stroke="#142f45" stroke-width="3" stroke-linejoin="round">
+ <path d="M-34 26l8 20h52l8-20Z" fill="#49708a"/>
+ <path d="M-22 46l6 13 6-13m20 0 6 13 6-13" fill="#fff6a8" stroke="#ff9d39"/>
+ <rect x="-46" width="92" height="34" rx="8" fill="#ffcf42"/>
+ <path d="M-39 5h78" stroke="#fff4ad" stroke-linecap="round"/>
+ <path d="M-20 39h40" stroke="#a3dbea" stroke-linecap="round"/>
+ <text y="26" stroke="none">START</text></g>`
+}
 function platform(i,h){
  let y=Y(h),x=X(i)-41,c=palette[i]
  return '<g><rect x="'+x+'" y="'+y+'" width="82" height="'+(521-y)+'" rx="9" fill="'+c+'" stroke="#162f43" stroke-width="3"/><path d="M'+(x+71)+' '+(y+5)+'V518" stroke="#162f43" opacity=".15" stroke-width="15"/><path d="M'+(x+8)+' '+(y+7)+'h65" stroke="white" opacity=".6" stroke-linecap="round" stroke-width="6"/>'+(h>10?txt(X(i),y+33,h+'m','marker'):txt(X(i),548,h+'m'))+'</g>'
@@ -83,10 +92,11 @@ function draw(){
  g+='<rect x="46" y="515" width="708" height="58" rx="15" fill="#87cd61" stroke="#153743" stroke-width="3"/><path d="M57 526H743" stroke="#b9e877" stroke-width="7" stroke-linecap="round"/>'
  for(let j=1;j<=5;j++)if(j>=heights.length)g+='<path stroke="#24526c" opacity=".45" stroke-width="2" stroke-dasharray="5 8" d="M'+X(j)+' 200V513"/>'+txt(X(j),553,j)
  g+='<path fill="#ff634a" stroke="#142f45" stroke-width="3" d="M738 515v-86l-44 16 44 16"/>'+txt(X(6),553,'END')
- heights.forEach((v,j)=>{if(j<6)g+=platform(j,v)})
+ g+=launchPad()
+ heights.forEach((v,j)=>{if(j>0&&j<6)g+=platform(j,v)})
  g+='<g id="hero"><g id="body" stroke="#142f45" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"><path d="M-9-14L-12-3H-19M7-14L10-3H17" fill="none" stroke-width="6"/><rect x="-15" y="-43" width="31" height="29" rx="9" fill="#3274be"/><path d="M-13-35L-23-25M13-35L23-29" stroke-width="7"/><path fill="#ff5744" d="M-17-43Q-36-55-49-38L-38-37L-43-28L-14-37H15V-45Z"/><rect x="-21" y="-70" width="47" height="32" rx="14" fill="#fff7e6"/><path d="M4-56v5m13-5v5"/><path fill="#ffd236" d="M-24-61Q-24-86 0-86Q24-86 24-65L32-63V-59H-25Z"/><path d="M-6-85V-68M3-86V-69" stroke="#ce8018"/><path d="M-16-73l4-5" stroke="white"/></g></g>'
  stage.innerHTML=g;pose(X(i),Y(h),0,hp?1:.26)
- stage.setAttribute('aria-label','Heights in meters: '+heights.join(', '))
+ stage.setAttribute('aria-label','Start platform at 100 m. Bars built: '+records.length+' of 5. Current height: '+h+' m.')
  $('life').textContent=hp+' HP';$('fill').style.width=hp+'%'
 }
 function pose(x,y,r,s){$('hero').setAttribute('transform','translate('+x+' '+y+') rotate('+r+') scale(1 '+s+')')}
