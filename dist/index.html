@@ -127,7 +127,7 @@ function platform(i,h){
 }
 function draw(){
  let i=heights.length-1,h=heights[i],g=''
- for(let t=0;t<=100;t+=20)g+='<path d="M51 '+Y(t)+'H740" stroke="#29516a" opacity=".32" stroke-dasharray="5 7"/>'+txt(47,Y(t)+6,t,'tick')
+ for(let t=0;t<=100;t+=20)g+='<path d="M51 '+Y(t)+'H740" stroke="#29516a" opacity=".32" stroke-dasharray="5 7"/>'+txt(38,Y(t)+6,t,'tick')
  if(i<5&&hp){let y=Y(h),bottom=Y(Math.max(0,h-SAFE))
  g+='<rect id="safe" x="'+(X(i+1)-43)+'" y="'+y+'" width="86" height="'+(bottom-y)+'" fill="#8affe0" opacity=".96" stroke="#12263e" stroke-width="3" stroke-dasharray="7 5"/>'+(h>=12?txt(X(i+1),(y+bottom)/2,'SAFE','safe-text'):'')}
  g+='<path d="M46 515H754V573H46Z" fill="#71dfb7" stroke="#180f33" stroke-width="4"/><path d="M48 521H752" stroke="#b7ffcf" stroke-width="6"/><path d="M48 565H752" stroke="#32878f" stroke-width="11"/>'
