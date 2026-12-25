@@ -46,7 +46,7 @@ for(const [key,topic] of Object.entries(extraTopics)){
  (pools[topic.group]??=[]).push(key)
 }
 // Relative draw weights for specialist categories. Other groups default to 1.
-const categoryWeights={cars:0.25,elements:0.25,birds:0.25,volcanoes:0.25}
+const categoryWeights={elements:0.25,birds:0.25,volcanoes:0.25}
 function questions(seed){
  // A deterministic shuffle keeps replaying today's puzzle independent of animation randomness.
  function random(){
@@ -223,8 +223,6 @@ const barComparisons={
  north:'farther north it is',
  steam:'more people played it at once on Steam',
  nba:'more minutes they played in the NBA',
- power:'more horsepower it has',
- weight:'heavier the car',
  sleep:'longer it sleeps each day',
  mass:'heavier the mammal',
  elevation:'higher its summit above sea level',

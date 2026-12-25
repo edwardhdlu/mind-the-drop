@@ -59,8 +59,9 @@ header h1 strong{font-weight:normal;color:#82f9df;text-shadow:0 .055em #286692}
 @keyframes hover-pad{0%,100%{translate:0 -3px}50%{translate:0 3px}}
 @keyframes jet-pulse{0%,100%{transform:scaleY(.6);opacity:.72}40%{transform:scaleY(1.15);opacity:1}75%{transform:scaleY(.85);opacity:.9}}
 @media(max-width:900px){
- header .damage{display:grid;grid-template-columns:auto auto;gap:3px 5px;white-space:nowrap}
- header .meter{display:block;grid-column:1/-1;width:100%;height:8px}
+ header .damage{display:flex;flex-wrap:nowrap;gap:7px;white-space:nowrap}
+ header #life{min-width:2.6em;text-align:right}
+ header .meter{display:block;width:clamp(56px,11vw,100px);height:12px}
  header .meter:after{background:repeating-linear-gradient(90deg,transparent 0 8%,#28204b 8% 10%)}
 }
 #hero.ghost #body{opacity:.85;animation:none}
@@ -74,3 +75,11 @@ header h1 strong{font-weight:normal;color:#82f9df;text-shadow:0 .055em #286692}
 @keyframes victory-hop{45%{transform:translateY(-18px)}}
 @keyframes twinkle{50%{transform:scale(.45);opacity:.6}}
 #stage .safe-text{dominant-baseline:central}
+
+@media(max-width:680px){
+ header{flex-direction:column;justify-content:center;height:100px;gap:8px}
+ header h1{font-size:34px}
+ header>.row{width:100%;gap:12px}
+ header .damage{flex:1;gap:10px;padding:6px 10px;font-size:20px}
+ header .meter{flex:1;width:auto}
+}
