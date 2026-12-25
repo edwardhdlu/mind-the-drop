@@ -1,0 +1,111 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Mind the Drop</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;background:linear-gradient(#71c9ef,#bfeff6 57%,#ffefbf);color:#142f45;font:600 16px 'Trebuchet MS',Arial,sans-serif}button,input{font:inherit;color:inherit}button{cursor:pointer;border:2px solid;background:#fffbee;border-radius:14px;padding:11px 16px;box-shadow:0 3px #162f41;font-weight:900}button:hover{filter:brightness(1.05)}button:active{transform:translateY(3px);box-shadow:none}header,main,.row{display:flex;align-items:center;justify-content:space-between;gap:15px}header,main{width:min(94%,1420px);margin:auto}header{height:105px}h1,h2,p{margin:0}h1{font:italic 1000 clamp(25px,3vw,46px)/.95 Arial;letter-spacing:-.065em;transform:rotate(-3deg);color:white;-webkit-text-stroke:5px #142f45;paint-order:stroke fill;text-shadow:0 5px #142f45}h1 span{color:#ffda44}header .row{gap:22px}#hp{color:#e84252;font-size:24px}.health{background:#fffbed;border:2px solid #16364b;border-radius:16px;padding:8px 14px;gap:9px;box-shadow:0 3px #142f45}.meter{height:13px;width:110px;border-radius:20px;background:#e3ded2;overflow:hidden}#fill{height:100%;background:#fa5f63;transition:width .4s}main{min-height:calc(100svh - 130px);gap:3vw}#land{position:fixed;inset:0;width:100%;height:100%;z-index:-1}#world{width:64%;position:relative}#stage{width:100%;display:block;overflow:visible}aside,dialog{background:#fffbed;border:3px solid #142f45;border-radius:26px;padding:clamp(20px,2.3vw,36px);box-shadow:0 7px #142f45,0 15px 35px #15354c25}aside{width:36%;min-width:340px}small,.label{font:bold 13px Arial;letter-spacing:1.4px;text-transform:uppercase}.label{color:#245685}h2{font:bold clamp(24px,2.25vw,35px)/1.1 Arial;letter-spacing:-.045em;margin:20px 0 14px}p{line-height:1.45;font-weight:500;margin:10px 0}.target{border-radius:12px;background:#dcf3df;padding:13px;color:#185742;margin:18px 0;font-size:15px}.target b{font-size:20px}.entry{display:flex;align-items:center;gap:8px;background:white;border:2px solid;border-radius:13px;padding:0 14px;color:#456075}.entry:focus-within{outline:3px solid #6dbff5}input{min-width:0;width:100%;background:none;border:none;outline:none;font:bold 25px Arial;padding:14px 0;color:#142f45}.cta{width:100%;background:#ffce37;font:bold 19px Arial;margin:14px 0 4px;padding:14px;box-shadow:0 4px #142f45}.note{font-size:13px;text-align:center;color:#546778;margin:16px 0 0}#steps{display:flex;gap:5px}#steps i{width:17px;height:8px;border-radius:8px;background:#d9d9cd}#steps .on{background:#245685}.hist{height:76px;display:flex;gap:3px;align-items:end;position:relative;border-bottom:2px solid}.hist i{flex:1;background:#bad9e6;border-radius:4px 4px 0 0}.hist em{position:absolute;height:100%;border-left:3px dashed #d63b3b}.hist em:before{content:'';position:absolute;left:-7px;top:-4px;width:11px;height:11px;background:#d63b3b;border-radius:50%}.summary{font-size:15px;padding:7px 0;border-bottom:1px solid #d6d3bf}.bad{background:#ffe0cf;color:#912e22}dialog{width:min(94%,480px);color:inherit}dialog::backdrop{background:#142f4599}dialog h2{margin-top:0}#stage text{font:bold 17px Arial;fill:#142f45;text-anchor:middle}#stage .tick{font-size:15px;text-anchor:end}#stage .marker{font-size:19px}#body{animation:breathe 2s infinite ease-in-out;transform-origin:0 0}@keyframes breathe{50%{transform:scaleY(.96)}}@media(min-width:901px){#stage{max-height:calc(100svh - 150px)}}@media(max-width:900px){main{flex-direction:column;gap:0;padding-bottom:28px;justify-content:flex-start}header{height:75px}aside,#world{width:100%;min-width:0;max-width:600px}aside{padding:18px;border-radius:19px}#stage{max-height:46svh;min-height:235px}h2{margin:10px 0;font-size:23px}.meter{display:none}header .row{gap:6px}.health,header button{font-size:14px;padding:6px 9px;border-radius:11px}#hp{font-size:17px}.target{margin:10px 0;padding:9px}.cta,input{padding-block:11px}.note{margin-top:11px}h1{font-size:23px;-webkit-text-stroke-width:4px}#stage text,#stage .tick{font-size:22px}.label{font-size:12px}p{font-size:15px}}@media(max-width:420px){header button{font-size:0}header button:after{content:'?';font-size:16px}h1{max-width:180px}}
+</style>
+<svg id="land" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+<header><h1>MIND THE <span>DROP</span></h1><div class="row"><div class="row health"><span id="hp">♥</span><div class="meter"><div id="fill"></div></div><b id="life">100 HP</b></div><button id="help" aria-label="How to play">How to play</button></div></header>
+<main><div id="world"><svg id="stage" viewBox="0 0 760 590" role="img" aria-label="A climber on a high ledge and five platform positions"></svg></div><aside id="card" aria-live="polite"></aside></main>
+<dialog id="rules"><h2>Five bars to safety</h2><p>Guess how people would answer. Your answer’s percentile becomes the platform height in meters. Higher answers build taller bars.</p><p>For example, if your answer beats 82% of responses, your first fall is 18 m. Aim a little lower each time.</p><p>Up to 20 m is safe. A 30 m drop costs 15 HP, 40 m costs 50 HP and 50 m or more is fatal. Climbing costs no health. After five bars you jump to the ground automatically.</p><p>Earn 500 points for survival, 5 per remaining HP, 50 per safe descent and another 50 for drops of 17–20 m. Finish without climbing for 100 extra.</p><p>All percentiles use simulated survey data.</p><form method="dialog"><button class="cta">Got it</button></form></dialog>
+<script>
+const $=id=>document.getElementById(id),card=$('card'),stage=$('stage')
+// Values at the 0th, 10th, ... 100th percentiles of each fictional survey.
+const bank=[
+['How long is your typical shower?','minutes',[0,3,5,6,8,10,12,15,18,25,60]],
+['How much would you spend on a first date?','USD',[0,10,18,25,35,45,55,70,95,140,400]],
+['How many photos are on your phone?','photos',[0,95,300,650,1100,1900,3000,4800,8000,15000,60000]],
+['How long does it take you to get ready in the morning?','minutes',[0,5,10,15,20,25,30,40,50,65,120]],
+['How many times do you check your phone each day?','checks',[0,8,15,24,33,45,60,75,100,150,350]],
+['How much would you pay for new sneakers?','USD',[0,25,38,50,60,75,90,110,135,180,420]],
+['How many minutes a day do you spend gaming?','minutes',[0,2,5,10,18,30,45,60,95,160,480]],
+['How many unread emails are in your inbox?','emails',[0,1,3,8,20,50,130,370,1200,4700,50000]],
+['How far would you walk for great ice cream?','minutes',[0,3,5,8,10,12,15,20,25,35,90]],
+['How much would you spend on a birthday gift for a close friend?','USD',[0,10,15,20,25,30,40,50,65,100,300]],
+['How many songs are in your favorite playlist?','songs',[0,12,22,35,50,75,110,170,270,500,3000]],
+['How early do you arrive at the airport before a flight?','minutes',[0,45,60,75,90,110,120,135,150,180,300]],
+['How long would you wait in line for a roller coaster?','minutes',[0,5,10,15,20,30,40,50,65,90,180]],
+['How much would you pay to see your favorite artist live?','USD',[0,30,50,75,100,130,170,220,300,500,2000]],
+['How many minutes a day do you spend listening to music?','minutes',[0,8,15,25,40,60,80,110,150,220,600]]]
+const bg=$('land')
+let scenery=''
+for(let [x,y,s] of [[0,160,1],[390,86,.65],[790,177,1.15],[1270,84,.8],[150,426,.7],[914,444,.65],[590,338,.5]])scenery+='<path transform="translate('+x+' '+y+') scale('+s+')" fill="white" opacity=".72" d="M0 40Q0 5 38 12C48-50 133-49 142 9Q186-1 192 40Z"/>'
+scenery+='<path fill="#95cdd2" d="M0 600L150 412L325 641L516 481L735 686L956 396L1180 603L1410 330L1440 377V900H0Z"/><path fill="#edf9ee" d="M95 481L150 412L208 488L158 467L148 485L133 467ZM898 472L956 396L1033 467L975 449L959 474L936 451Z"/><path fill="#67b8ae" d="M0 609Q300 550 650 753Q952 502 1440 576V900H0Z"/>'
+for(let i=0;i<90;i++)scenery+='<path fill="#378f87" transform="translate('+i*17+' '+(760+Math.sin(i*.1)*50)+') scale('+(0.4+Math.random())+')" d="M0-97L-19-51H-12L-29-15H-21L-38 13H38L21-15H29L12-51H19Z"/>'
+bg.innerHTML=scenery+'<path fill="#479b77" d="M0 720Q380 835 870 739T1440 743V900H0Z"/><path fill="#85c968" d="M0 825Q850 710 1440 825V900H0Z"/>'
+const palette=['#f5ab49','#ff7063','#ffd34f','#48c7c4','#b39cf8','#ff9463'],X=i=>102+i*99,Y=h=>515-h*4.12
+let hp,qs,heights,records,phase,points,climbed
+function percentile(v,a){
+ if(v>=a[10])return 100
+ let i=a.findIndex(t=>t>v)-1
+ return Math.round(10*(i+(v-a[i])/(a[i+1]-a[i])))
+}
+function damage(d){
+ if(d<=20)return 0
+ if(d>=50)return 100
+ let a=[0,5,15,30,50,75,100],i=Math.floor((d-20)/5)
+ return Math.round(a[i]+(a[i+1]-a[i])*(d-20-i*5)/5)
+}
+function ordinal(n){return n+([11,12,13].includes(n)?'th':({1:'st',2:'nd',3:'rd'})[n%10]||'th')}
+function txt(x,y,t,c=''){return '<text class="'+c+'" x="'+x+'" y="'+y+'">'+t+'</text>'}
+function platform(i,h){
+ let y=Y(h),x=X(i)-41,c=palette[i]
+ return '<g><rect x="'+x+'" y="'+y+'" width="82" height="'+(521-y)+'" rx="9" fill="'+c+'" stroke="#162f43" stroke-width="3"/><path d="M'+(x+71)+' '+(y+5)+'V518" stroke="#162f43" opacity=".15" stroke-width="15"/><path d="M'+(x+8)+' '+(y+7)+'h65" stroke="white" opacity=".6" stroke-linecap="round" stroke-width="6"/>'+(h>10?txt(X(i),y+33,h+'m','marker'):txt(X(i),548,h+'m'))+'</g>'
+}
+function draw(){
+ let i=heights.length-1,h=heights[i],g=''
+ for(let t=0;t<=100;t+=20)g+='<path d="M51 '+Y(t)+'H740" stroke="#29516a" opacity=".32" stroke-dasharray="5 7"/>'+txt(47,Y(t)+6,t,'tick')
+ if(i<5&&hp){let y=Y(h),bottom=Y(Math.max(0,h-20))
+ g+='<rect id="safe" x="'+(X(i+1)-43)+'" y="'+y+'" width="86" height="'+(bottom-y)+'" rx="10" fill="#e0ffa7" opacity=".89" stroke="#21644f" stroke-width="3" stroke-dasharray="7 5"/>'+(h>=12?txt(X(i+1),y+31,'SAFE'):'')}
+ g+='<rect x="46" y="515" width="708" height="58" rx="15" fill="#87cd61" stroke="#153743" stroke-width="3"/><path d="M57 526H743" stroke="#b9e877" stroke-width="7" stroke-linecap="round"/>'
+ for(let j=1;j<=5;j++)if(j>=heights.length)g+='<path stroke="#24526c" opacity=".45" stroke-width="2" stroke-dasharray="5 8" d="M'+X(j)+' 200V513"/>'+txt(X(j),553,j)
+ g+='<path fill="#ff634a" stroke="#142f45" stroke-width="3" d="M715 515v-85l-46 16 46 16"/>'+txt(696,553,'END')
+ heights.forEach((v,j)=>{if(j<6)g+=platform(j,v)})
+ g+='<g id="hero"><g id="body" stroke="#142f45" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"><path d="M-9-14L-12-3H-19M7-14L10-3H17" fill="none" stroke-width="6"/><rect x="-15" y="-43" width="31" height="29" rx="9" fill="#3274be"/><path d="M-13-35L-23-25M13-35L23-29" stroke-width="7"/><path fill="#ff5744" d="M-17-43Q-36-55-49-38L-38-37L-43-28L-14-37H15V-45Z"/><rect x="-21" y="-70" width="47" height="32" rx="14" fill="#fff7e6"/><path d="M4-56v5m13-5v5"/><path fill="#ffd236" d="M-24-61Q-24-86 0-86Q24-86 24-65L32-63V-59H-25Z"/><path d="M-6-85V-68M3-86V-69" stroke="#ce8018"/><path d="M-16-73l4-5" stroke="white"/></g></g>'
+ stage.innerHTML=g;pose(X(i),Y(h),0,hp?1:.26)
+ stage.setAttribute('aria-label','Heights in meters: '+heights.join(', '))
+ $('life').textContent=hp+' HP';$('fill').style.width=hp+'%'
+}
+function pose(x,y,r,s){$('hero').setAttribute('transform','translate('+x+' '+y+') rotate('+r+') scale(1 '+s+')')}
+function animate(ms,fn){return new Promise(resolve=>{let start=performance.now();function frame(now){let t=Math.min(1,(now-start)/ms);fn(t);if(t<1)requestAnimationFrame(frame);else resolve()}requestAnimationFrame(frame)})}
+function head(i){return '<div class="row"><div class="label">Question '+(i+1)+' / 5</div><div id="steps">'+[0,1,2,3,4].map(j=>'<i class="'+(j<=i?'on':'')+'"></i>').join('')+'</div></div>'}
+function ask(){
+ phase='ask';let i=records.length,[q,u]=qs[i],h=heights.at(-1)
+ card.innerHTML=head(i)+'<h2 id="prompt">'+q+'</h2><p>Guess the crowd’s answers. Your percentile sets the next bar’s height in meters.</p><div class="row target"><span>Safe landing</span><b>'+Math.max(0,h-20)+'–'+h+' m</b></div><form id="guess"><label class="entry"><input id="answer" type="number" step="any" min="0" max="1000000000" required inputmode="decimal" placeholder="Your guess" aria-labelledby="prompt unit"><span id="unit">'+u+'</span></label><button class="cta">Lock in</button></form><p class="note">Simulated survey data · Five bars, then ground</p>'
+ $('guess').onsubmit=e=>{e.preventDefault();if(phase==='ask')jump(+$('answer').value)}
+}
+function histogram(v,a){
+ let probs=Array(20).fill(0),max=a[10]
+ for(let i=0;i<10;i++)for(let j=0;j<100;j++)probs[Math.floor(20*(a[i]+(a[i+1]-a[i])*j/100)/max)]++
+ let x=Math.min(100,100*v/max)
+ return '<div class="hist">'+probs.map((p,i)=>'<i style="height:'+Math.max(4,100*p/Math.max(...probs))+'%;'+(i===Math.min(19,Math.floor(x/5))?'background:#ef775b':'')+'"></i>').join('')+'<em style="left:'+x+'%"></em></div><div class="row"><small>0</small><small>'+max.toLocaleString()+'+</small></div>'
+}
+async function jump(v){
+ phase='moving';let i=records.length,last=i===5,from=heights.at(-1),h=last?0:percentile(v,qs[i][2]),d=from-h,loss=damage(d)
+ card.innerHTML=(last?'<div class="label">Final jump</div>':head(i))+'<h2>'+(last?'Down to earth…':'Building your bar…')+'</h2><p>Starting height · '+from+' m</p>'
+ if(!last){
+ stage.insertAdjacentHTML('beforeend','<g id="rise"></g>');stage.append($('hero'))
+ await animate(730,t=>$('rise').innerHTML=platform(i+1,Math.round(h*(1-(1-t)**3))))
+ }
+ await animate(540+Math.abs(d)*5,t=>pose(X(i)+99*(d<0?t*t*t:1-(1-t)**3),Y(from)+(Y(h)-Y(from))*(d>0?t*t:1-(1-t)**3)-160*t*(1-t),Math.sin(Math.PI*t)*12,1))
+ hp=Math.max(0,hp-loss);heights.push(h);records.push({v,h,d,loss})
+ if(d<0)climbed=true
+ if(d>0&&!loss)points+=d>=17?100:50
+ draw()
+ if(loss)stage.animate([{transform:'translateX(-5px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:95,iterations:3})
+ if(hp)await animate(210,t=>pose(X(i+1),Y(h),0,1-.3*Math.sin(Math.PI*t)))
+ if(last)return finish()
+ phase='reveal'
+ let [q,u,a]=qs[i]
+ card.innerHTML=head(i)+'<h2>'+ordinal(h)+' percentile</h2><p>'+v.toLocaleString()+' '+u+' · Median '+a[5].toLocaleString()+'</p>'+histogram(v,a)+'<div class="target '+(loss?'bad':'')+'"><b>'+(d<0?'Climbed '+(-d):'Dropped '+d)+' m</b><br>'+(loss?'−'+loss+' HP':d>0?'Safe landing!':'No damage')+'</div><button class="cta" id="next">'+(!hp?'See results':i===4?'Jump to ground':'Next question')+'</button><p class="note">Simulated responses · Red line marks your guess</p>'
+ $('next').onclick=()=>!hp?finish():i===4?jump():ask()
+ if(i===4&&hp){$('next').disabled=true;$('next').textContent='Final jump in 3…';for(let n=2;n>=0;n--){await new Promise(r=>setTimeout(r,1000));if(n)$('next').textContent='Final jump in '+n+'…'}jump()}
+}
+function finish(){
+ phase='done';let total=points+hp*5+(hp?500:0)+(hp&&!climbed?100:0),best=total
+ try{best=Math.max(total,Number(localStorage.dropBest)||0);localStorage.dropBest=best}catch{}
+ card.innerHTML='<div class="label">'+(hp?'Safe on the ground':'Out of health')+'</div><h2>'+total+' points</h2><p>Personal best · '+best+'</p>'+records.map(({h,d,loss},i)=>'<div class="row summary"><b>'+(i===5?'Ground':'Bar '+(i+1))+'</b><span>'+h+' m</span><span>'+(d<0?'↑ ':'↓ ')+Math.abs(d)+' m</span><span>'+(loss?'−'+loss:'0')+' HP</span></div>').join('')+'<button id="again" class="cta">Play again</button>'
+ $('again').onclick=start
+}
+function start(){hp=100;points=0;climbed=false;heights=[100];records=[];qs=bank.slice();for(let i=qs.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[qs[i],qs[j]]=[qs[j],qs[i]]}draw();ask()}
+$('help').onclick=()=>$('rules').showModal()
+start()
+</script></html>
