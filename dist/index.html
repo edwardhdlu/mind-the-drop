@@ -5,8 +5,8 @@ summary{cursor:pointer;color:#215c7e;margin-top:9px}a{color:#165584}.hist{gap:1p
 #share{padding:9px 16px;margin:0 0 5px;background:#ffda60}
 #progress{display:block;margin:14px auto 0;font-size:14px;padding:7px 12px}
 #manual textarea{font:16px/1.5 system-ui;width:100%;padding:10px;border-radius:10px}
-</style>
-<svg id="land" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+</style><link rel="stylesheet" href="retro.css">
+<canvas id="land" aria-hidden="true"></canvas><script src="scenery.js"></script>
 <header><h1>MIND THE <span>DROP</span></h1><div class="row"><div class="row health"><span id="hp">♥</span><div class="meter"><div id="fill"></div></div><b id="life">100 HP</b></div><button id="help" aria-label="How to play">How to play</button></div></header>
 <main><div id="world"><svg id="stage" viewBox="0 0 760 590" role="img" aria-label="A climber on a high ledge and five platform positions"></svg></div><aside id="card" aria-live="polite"></aside></main>
 <dialog id="manual"><h2>Copy your result</h2><p>Clipboard access is unavailable. Select and copy the text below.</p><textarea readonly rows="6" aria-label="Shareable result"></textarea><form method="dialog"><button class="cta">Done</button></form></dialog>
@@ -63,12 +63,30 @@ function choose(q,chosen){
 }
 const fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:3})
 const source=q=>'<a target="_blank" rel="noopener" href="'+q.url+'">'+q.credit+' · '+q.name+(q.year?' · '+q.year:'')+'</a>'
-const bg=$('land')
-let scenery=''
-for(let [x,y,s] of [[0,160,1],[390,86,.65],[790,177,1.15],[1270,84,.8],[150,426,.7],[914,444,.65],[590,338,.5]])scenery+='<path transform="translate('+x+' '+y+') scale('+s+')" fill="white" opacity=".72" d="M0 40Q0 5 38 12C48-50 133-49 142 9Q186-1 192 40Z"/>'
-scenery+='<path fill="#95cdd2" d="M0 600L150 412L325 641L516 481L735 686L956 396L1180 603L1410 330L1440 377V900H0Z"/><path fill="#edf9ee" d="M95 481L150 412L208 488L158 467L148 485L133 467ZM898 472L956 396L1033 467L975 449L959 474L936 451Z"/><path fill="#67b8ae" d="M0 609Q300 550 650 753Q952 502 1440 576V900H0Z"/>'
-for(let i=0;i<90;i++)scenery+='<path fill="#378f87" transform="translate('+i*17+' '+(760+Math.sin(i*.1)*50)+') scale('+(0.4+Math.random())+')" d="M0-97L-19-51H-12L-29-15H-21L-38 13H38L21-15H29L12-51H19Z"/>'
-bg.innerHTML=scenery+'<path fill="#479b77" d="M0 720Q380 835 870 739T1440 743V900H0Z"/><path fill="#85c968" d="M0 825Q850 710 1440 825V900H0Z"/>'
+const sprite=(()=>{
+ const ink={x:'#150f2a',y:'#ffcc36',o:'#ed7628',w:'#fff9d8',r:'#ff4059',d:'#a72154',b:'#3458ad',c:'#60e7ea',n:'#201a47'}
+ const rows=[
+ '.......xxxxxxx...',
+ '......xywwyyyyx..',
+ '.....xywwyyyoyyx.',
+ '.....xyyyyyyoyyx.',
+ '....xyoooooooooyx',
+ '....xxxxxxxxxxxxx',
+ '.....xwccccccccx.',
+ '.....xwcxxccxxcx.',
+ '.....xccxxccxxcx.',
+ '.....xxcccccccxx.',
+ '.xxxx.xxxxxxxx...',
+ 'xrrrdxrrrrrrrrx..',
+ '.xrrrddxxxxxxx...',
+ 'xrdxxxwxbbyxbxx..',
+ 'xxx.xwwxbbbyxbwx.',
+ '....xxxyyyyyxxxx.',
+ '......xbbxbbx....',
+ '.....xnnx.xnnx...',
+ '.....xxxx.xxxxx..']
+ return rows.map((line,y)=>[...line].map((v,x)=>v==='.'?'':`<rect x="${x*4-40}" y="${(y-19)*4}" width="4" height="4" fill="${ink[v]}"/>`).join('')).join('')
+})()
 const palette=['#f5ab49','#ff7063','#ffd34f','#48c7c4','#b39cf8','#ff9463'],X=i=>102+i*99,Y=h=>515-h*4.12
 let hp,qs,heights,records,phase
 function percentile(v,a){return 2*a.filter(n=>n<v).length}
@@ -79,29 +97,33 @@ function damage(d){
 function ordinal(n){return n+([11,12,13].includes(n)?'th':({1:'st',2:'nd',3:'rd'})[n%10]||'th')}
 function txt(x,y,t,c=''){return '<text class="'+c+'" x="'+x+'" y="'+y+'">'+t+'</text>'}
 function launchPad(){
- return `<g id="launch" transform="translate(${X(0)} ${Y(100)})" stroke="#142f45" stroke-width="3" stroke-linejoin="round">
- <path d="M-34 26l8 20h52l8-20Z" fill="#49708a"/>
- <path d="M-22 46l6 13 6-13m20 0 6 13 6-13" fill="#fff6a8" stroke="#ff9d39"/>
- <rect x="-46" width="92" height="34" rx="8" fill="#ffcf42"/>
- <path d="M-39 5h78" stroke="#fff4ad" stroke-linecap="round"/>
- <path d="M-20 39h40" stroke="#a3dbea" stroke-linecap="round"/>
- <text y="26" stroke="none">START</text></g>`
+ return `<g id="launch" transform="translate(${X(0)} ${Y(100)})">
+ <path fill="#191330" d="M-46 0H46V36H33V43H-33V36H-46Z"/>
+ <path fill="#ffca4b" d="M-42 3H42V31H-42Z"/>
+ <path fill="#fff0a4" d="M-42 3H42V7H-42Z"/>
+ <path fill="#64f7ef" d="M-26 39h11v8h-11zM15 39h11v8H15z"/>
+ <text y="25">START</text></g>`
 }
 function platform(i,h){
- let y=Y(h),x=X(i)-41,c=palette[i]
- return '<g><rect x="'+x+'" y="'+y+'" width="82" height="'+(521-y)+'" rx="9" fill="'+c+'" stroke="#162f43" stroke-width="3"/><path d="M'+(x+71)+' '+(y+5)+'V518" stroke="#162f43" opacity=".15" stroke-width="15"/><path d="M'+(x+8)+' '+(y+7)+'h65" stroke="white" opacity=".6" stroke-linecap="round" stroke-width="6"/>'+(h>10?txt(X(i),y+33,h+'m','marker'):txt(X(i),548,h+'m'))+'</g>'
+ const y=Y(h),x=X(i)-41,c=palette[i]
+ let lines=''
+ for(let j=y+42;j<510;j+=23)lines+=`<path d="M${x+6} ${j}h68" stroke="#180d38" stroke-width="3" opacity=".19"/>`
+ return `<g><rect x="${x}" y="${y}" width="82" height="${521-y}" fill="${c}" stroke="#160f2c" stroke-width="4"/>
+ <path d="M${x+74} ${y+5}V520" stroke="#29144d" opacity=".33" stroke-width="12"/>
+ <path d="M${x+4} ${y+5}h74" stroke="#fff6dd" stroke-width="5"/>${lines}</g>`+(h>10?txt(X(i),y+33,h+'m','marker'):txt(X(i),553,h+'m'))
 }
 function draw(){
  let i=heights.length-1,h=heights[i],g=''
  for(let t=0;t<=100;t+=20)g+='<path d="M51 '+Y(t)+'H740" stroke="#29516a" opacity=".32" stroke-dasharray="5 7"/>'+txt(47,Y(t)+6,t,'tick')
  if(i<5&&hp){let y=Y(h),bottom=Y(Math.max(0,h-SAFE))
- g+='<rect id="safe" x="'+(X(i+1)-43)+'" y="'+y+'" width="86" height="'+(bottom-y)+'" rx="10" fill="#e0ffa7" opacity=".89" stroke="#21644f" stroke-width="3" stroke-dasharray="7 5"/>'+(h>=12?txt(X(i+1),y+31,'SAFE'):'')}
- g+='<rect x="46" y="515" width="708" height="58" rx="15" fill="#87cd61" stroke="#153743" stroke-width="3"/><path d="M57 526H743" stroke="#b9e877" stroke-width="7" stroke-linecap="round"/>'
+ g+='<rect id="safe" x="'+(X(i+1)-43)+'" y="'+y+'" width="86" height="'+(bottom-y)+'" fill="#8affe0" opacity=".96" stroke="#12263e" stroke-width="3" stroke-dasharray="7 5"/>'+(h>=12?txt(X(i+1),y+33,'SAFE'):'')}
+ g+='<path d="M46 515H754V573H46Z" fill="#71dfb7" stroke="#180f33" stroke-width="4"/><path d="M48 521H752" stroke="#b7ffcf" stroke-width="6"/><path d="M48 565H752" stroke="#32878f" stroke-width="11"/>'
+ for(let x=55;x<750;x+=18)g+='<rect x="'+x+'" y="561" width="8" height="5" fill="#246780"/>'
  for(let j=1;j<=5;j++)if(j>=heights.length)g+='<path stroke="#24526c" opacity=".45" stroke-width="2" stroke-dasharray="5 8" d="M'+X(j)+' 200V513"/>'+txt(X(j),553,j)
- g+='<path fill="#ff634a" stroke="#142f45" stroke-width="3" d="M738 515v-86l-44 16 44 16"/>'+txt(X(6),553,'END')
+ g+='<path fill="#ff634a" stroke="#142f45" stroke-width="3" d="M738 515v-86h-40v26h40"/>'+txt(X(6),553,'END')
  g+=launchPad()
  heights.forEach((v,j)=>{if(j>0&&j<6)g+=platform(j,v)})
- g+='<g id="hero"><g id="body" stroke="#142f45" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"><path d="M-9-14L-12-3H-19M7-14L10-3H17" fill="none" stroke-width="6"/><rect x="-15" y="-43" width="31" height="29" rx="9" fill="#3274be"/><path d="M-13-35L-23-25M13-35L23-29" stroke-width="7"/><path fill="#ff5744" d="M-17-43Q-36-55-49-38L-38-37L-43-28L-14-37H15V-45Z"/><rect x="-21" y="-70" width="47" height="32" rx="14" fill="#fff7e6"/><path d="M4-56v5m13-5v5"/><path fill="#ffd236" d="M-24-61Q-24-86 0-86Q24-86 24-65L32-63V-59H-25Z"/><path d="M-6-85V-68M3-86V-69" stroke="#ce8018"/><path d="M-16-73l4-5" stroke="white"/></g></g>'
+ g+='<g id="hero"><g id="body">'+sprite+'</g></g>'
  stage.innerHTML=g;pose(X(i),Y(h),0,hp?1:.26)
  stage.setAttribute('aria-label','Start platform at 100 m. Bars built: '+records.length+' of 5. Current height: '+h+' m.')
  $('life').textContent=hp+' HP';$('fill').style.width=hp+'%'
