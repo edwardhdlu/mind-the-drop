@@ -207,16 +207,11 @@ async function jump(v){
 
  phase='reveal'
  let q=qs[i]
- card.innerHTML=head(i)+'<h2>'+ordinal(h)+' percentile</h2><p><b>'+q.name+'</b><br>'+q.label+' · '+fmt(v)+' '+q.unit+'</p>'+histogram(v,q)+'<div class="target '+(loss?'bad':'')+'"><b>'+(d<0?'Climbed '+(-d):'Dropped '+d)+'m</b> · '+(loss?'−'+loss+' HP':d>0?'Safe landing!':'No damage')+'</div><button class="cta" id="next">'+(!hp||i===4?'See results':'Next question')+'</button><p class="note">'+source(q)+'</p>'
+ card.innerHTML=head(i)+'<h2>'+ordinal(h)+' percentile</h2><p><b>'+q.name+'</b><br>'+q.label+' · '+fmt(v)+' '+q.unit+'</p>'+histogram(v,q)+'<div class="target '+(loss?'bad':'')+'"><b>'+(d<0?'Climbed '+(-d):'Dropped '+d)+'m</b> · '+(loss?'−'+loss+' HP':d>0?'Safe landing!':'No damage')+'</div><button class="cta" id="next">'+(!hp?'See results':i===4?'Final hop':'Next question')+'</button><p class="note">'+source(q)+'</p>'
  if(i===4&&hp){
-  phase='countdown'
   const button=$('next'),cost=damage(h)
-  button.disabled=true
-  for(let seconds=3;seconds>0;seconds--){
-   button.textContent='Final hop in '+seconds+'s · '+h+'m · '+cost+' HP damage'
-   await new Promise(resolve=>setTimeout(resolve,1000))
-  }
-  await finalHop()
+  button.textContent='Take final hop · '+h+'m · '+cost+' HP damage'
+  button.onclick=finalHop
  }else $('next').onclick=()=>hp?ask():finish()
 }
 async function finalHop(){
