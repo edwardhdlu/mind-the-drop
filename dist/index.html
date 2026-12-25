@@ -6,13 +6,13 @@ summary{cursor:pointer;color:#215c7e;margin-top:9px}a{color:#165584}.hist{gap:1p
 #manual textarea{font:16px/1.5 system-ui;width:100%;padding:10px;border-radius:10px}
 </style><link rel="stylesheet" href="retro.css">
 <canvas id="land" aria-hidden="true"></canvas><script src="scenery.js"></script>
-<header><h1 aria-label="Mind the Drop"><span>MIND THE <strong>DROP</strong></span><svg viewBox="0 0 48 40" aria-hidden="true">
+<header><h1 aria-label="Mind the Drop"><svg viewBox="0 0 48 40" aria-hidden="true">
 <rect width="8" height="40" fill="#82f9df"/>
 <rect x="10" y="7" width="8" height="33" fill="#69dff8"/>
 <rect x="20" y="14" width="8" height="26" fill="#57b6ff"/>
 <rect x="30" y="21" width="8" height="19" fill="#688fff"/>
 <rect x="40" y="28" width="8" height="12" fill="#a08cff"/>
-</svg></h1><div class="row"><div class="row health"><span id="hp">♥</span><div class="meter"><div id="fill"></div></div><b id="life">100 HP</b></div><button id="sound" aria-label="Sound effects" aria-pressed="true"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M1 9h5l7-6v18l-7-6H1Z"/><path fill="none" stroke="currentColor" stroke-width="2" id="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path stroke="currentColor" stroke-width="2" id="muted" d="m16 9 6 6m0-6-6 6"/></svg></button><button id="help" aria-label="How to play">How to play</button></div></header>
+</svg><span>MIND THE <strong>DROP</strong></span></h1><div class="row"><div class="row health"><span id="hp">♥</span><div class="meter"><div id="fill"></div></div><b id="life">100 HP</b></div><button id="sound" aria-label="Sound effects" aria-pressed="true"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M1 9h5l7-6v18l-7-6H1Z"/><path fill="none" stroke="currentColor" stroke-width="2" id="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path stroke="currentColor" stroke-width="2" id="muted" d="m16 9 6 6m0-6-6 6"/></svg></button><button id="help" aria-label="How to play">How to play</button></div></header>
 <main><div id="world"><svg id="stage" viewBox="0 0 760 590" role="img" aria-label="A climber on a high ledge and five platform positions"></svg></div><aside id="card" aria-live="polite"></aside></main>
 <dialog id="manual"><h2>Copy your result</h2><p>Clipboard access is unavailable. Select and copy the text below.</p><textarea readonly rows="6" aria-label="Shareable result"></textarea><form method="dialog"><button class="cta">Done</button></form></dialog>
 <dialog id="rules" aria-labelledby="rules-title">
@@ -133,7 +133,7 @@ function draw(){
  g+='<path d="M46 515H754V573H46Z" fill="#71dfb7" stroke="#180f33" stroke-width="4"/><path d="M48 521H752" stroke="#b7ffcf" stroke-width="6"/><path d="M48 565H752" stroke="#32878f" stroke-width="11"/>'
  for(let x=55;x<750;x+=18)g+='<rect x="'+x+'" y="561" width="8" height="5" fill="#246780"/>'
  for(let j=1;j<=5;j++)if(j>=heights.length)g+='<path stroke="#24526c" opacity=".45" stroke-width="2" stroke-dasharray="5 8" d="M'+X(j)+' 200V513"/>'+txt(X(j),553,j)
- g+='<path fill="#ff634a" stroke="#142f45" stroke-width="3" d="M738 515v-86h-40v26h40"/>'+txt(X(6),553,'END')
+ g+='<path fill="#ff634a" stroke="#180f33" stroke-width="3" d="M738 429h-40v26h40Z"/><path stroke="#180f33" stroke-width="8" d="M738 515V425"/><path stroke="#fff2cc" stroke-width="4" d="M738 515V425"/>'+txt(X(6),553,'END')
  g+=launchPad()
  heights.forEach((v,j)=>{if(j>0&&j<6)g+=platform(j,v)})
  g+='<g id="hero"><g id="body">'+sprite+'</g></g>'
