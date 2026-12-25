@@ -6,13 +6,13 @@ summary{cursor:pointer;color:#215c7e;margin-top:9px}a{color:#165584}.hist{gap:1p
 #manual textarea{font:16px/1.5 system-ui;width:100%;padding:10px;border-radius:10px}
 </style><link rel="stylesheet" href="retro.css">
 <canvas id="land" aria-hidden="true"></canvas><script src="scenery.js"></script>
-<header><h1 aria-label="Mind the Drop"><svg viewBox="0 0 48 40" aria-hidden="true">
+<header><h1 aria-label="Mind the Drop"><span>MIND THE <strong>DROP</strong></span><svg viewBox="0 0 48 40" aria-hidden="true">
 <rect width="8" height="40" fill="#82f9df"/>
 <rect x="10" y="7" width="8" height="33" fill="#69dff8"/>
 <rect x="20" y="14" width="8" height="26" fill="#57b6ff"/>
 <rect x="30" y="21" width="8" height="19" fill="#688fff"/>
 <rect x="40" y="28" width="8" height="12" fill="#a08cff"/>
-</svg><span>MIND THE <strong>DROP</strong></span></h1><div class="row"><div class="row health"><span id="hp">♥</span><div class="meter"><div id="fill"></div></div><b id="life">100 HP</b></div><button id="sound" aria-label="Sound effects" aria-pressed="true"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M1 9h5l7-6v18l-7-6H1Z"/><path fill="none" stroke="currentColor" stroke-width="2" id="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path stroke="currentColor" stroke-width="2" id="muted" d="m16 9 6 6m0-6-6 6"/></svg></button><button id="help" aria-label="How to play">How to play</button></div></header>
+</svg></h1><div class="row"><div class="row health"><span id="hp">♥</span><div class="meter"><div id="fill"></div></div><b id="life">100 HP</b></div><button id="sound" aria-label="Sound effects" aria-pressed="true"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M1 9h5l7-6v18l-7-6H1Z"/><path fill="none" stroke="currentColor" stroke-width="2" id="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path stroke="currentColor" stroke-width="2" id="muted" d="m16 9 6 6m0-6-6 6"/></svg></button><button id="help" aria-label="How to play">How to play</button></div></header>
 <main><div id="world"><svg id="stage" viewBox="0 0 760 590" role="img" aria-label="A climber on a high ledge and five platform positions"></svg></div><aside id="card" aria-live="polite"></aside></main>
 <dialog id="manual"><h2>Copy your result</h2><p>Clipboard access is unavailable. Select and copy the text below.</p><textarea readonly rows="6" aria-label="Shareable result"></textarea><form method="dialog"><button class="cta">Done</button></form></dialog>
 <dialog id="rules" aria-labelledby="rules-title">
