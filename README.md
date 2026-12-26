@@ -6,9 +6,15 @@ Build five platforms by picking percentile-ranked answers. Finish with as much H
 
 ## Daily rotation
 
-Each day has one country question, one movie or TV question, and three other categories. At most one rare category can appear. A question type sits out the next three calendar days. Different measurements in the same category can still appear during that time. The schedule uses the date alone, so visiting a puzzle out of order does not change it.
+Each day draws five distinct question types. Themes can repeat. Geography and entertainment questions have five times the usual weight. Elements, birds, volcanoes, star luminosity, and cricket have 5% of the usual weight, with no weekly quota.
+
+Each question type sits out the next three calendar days, including across week and year boundaries. The schedule depends only on the date, so puzzles can be visited in any order.
+
+Food includes produce, fast food, breakfast cereals, candy poll results, and Starbucks drinks. Science includes elements, solar system objects, stars, and space travelers. The star questions use a sample of named stars from [HYG v4.1](https://github.com/astronexus/HYG-Database/tree/main/hyg) by David Nash. The selected star data, with distances converted to light-years and rounded values, remain under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
 The entertainment pool includes seven movie and seven TV questions. Ratings and box office totals are snapshots. The movie-year and Oscar pools use Academy Award winners. TVmaze runtimes may include commercial slots.
+
+The sports categories cover NBA minutes, NFL passing yards, international soccer goals, MLB home runs, NHL points, Formula 1 wins, first golf major wins by year, weeks at No. 1 in singles tennis, and cricket Test appearances. Each uses a fixed sample of 51 players or drivers. The source links may show newer totals.
 
 ## Play a specific date
 

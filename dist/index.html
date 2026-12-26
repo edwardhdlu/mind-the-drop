@@ -26,7 +26,9 @@ summary{cursor:pointer;color:#215c7e;margin-top:9px}a{color:#165584}.hist{gap:1p
 <script src="topics.js"></script>
 <script src="nature.js"></script>
 <script src="discovery.js"></script>
+<script src="food-science.js"></script>
 <script src="entertainment.js"></script>
+<script src="sports.js"></script>
 <script src="schedule.js"></script>
 <script>
 const $=id=>document.getElementById(id),card=$('card'),stage=$('stage')
@@ -56,15 +58,15 @@ function dateLabel(withYear=pinnedDay!==null){
   timeZone:'UTC',month:'short',day:'numeric',year:withYear?'numeric':undefined
  })
 }
-Object.assign(data,extraTopics,entertainmentTopics)
+Object.assign(data,extraTopics,entertainmentTopics,sportsTopics)
 const pools={}
-for(const [key,topic] of Object.entries(extraTopics)){
- (pools[topic.group]??=[]).push(key)
+for(const [key,topic] of Object.entries(data)){
+ (pools[topic.group||'countries']??=[]).push(key)
 }
-// Relative draw weights for specialist categories. Other groups default to 1.
-const categoryWeights={elements:0.25,birds:0.25,volcanoes:0.25}
+// Individual question weights take precedence over category weights.
+const categoryWeights={elements:0.05,birds:0.05,volcanoes:0.05,starLight:0.05,cricketTests:0.05}
 function questions(seed){
- const daily=dailyCodes(seed,data,pools,categoryWeights)
+ const daily=dailyCodes(seed,pools,categoryWeights)
  return daily.map(code=>{
   const {label,unit,year,rows,group='countries'}=data[code]
   const noun=data[code].noun||(group==='films'?'film':group==='shows'?'TV show':'country')
