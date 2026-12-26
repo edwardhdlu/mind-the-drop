@@ -27,3 +27,9 @@ Run `python3 -m http.server 8000 --directory dist` and open http://localhost:800
 ## Deployment
 
 GitHub Actions publishes the contents of `dist/` to GitHub Pages when those files or the Pages workflow change on `main`. You can also run **Deploy to GitHub Pages** manually from Actions. Keep asset paths relative so the game works at `/mind-the-drop/`.
+
+## Sampling answers
+
+When a source has more than 51 eligible answers, use `tools/sample_answers.py` to draw 51 distinct names without replacement during data preparation. Use a stable seed and commit the resulting rows so everyone plays the same sample. For related measurements, sample complete rows together. Check for excessive ties and verify that the daily draws still allow perfect runs.
+
+To refresh mammal weight and sleep, download the [msleep CSV](https://vincentarelbundock.github.io/Rdatasets/csv/ggplot2/msleep.csv) and run `python3 tools/sample_mammals.py path/to/msleep.csv`.
