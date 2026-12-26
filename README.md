@@ -1,4 +1,4 @@
-# Mind the Drop
+# DescenTile
 
 [Play the daily challenge](https://edwardhdlu.github.io/mind-the-drop/)
 
@@ -14,7 +14,7 @@ Food includes produce, fast food, breakfast cereals, candy poll results, and Sta
 
 The entertainment pool includes seven movie and seven TV questions. Ratings and box office totals are snapshots. The movie-year and Oscar pools use Academy Award winners. TVmaze runtimes may include commercial slots.
 
-The sports categories cover NBA minutes, NFL passing yards, international soccer goals, MLB home runs, NHL points, Formula 1 wins, first golf major wins by year, weeks at No. 1 in singles tennis, and cricket Test appearances. Each uses a fixed sample of 51 players or drivers. The source links may show newer totals.
+The sports categories cover NBA minutes, NFL passing yards, international soccer goals, MLB home runs, NHL points, Formula 1 wins, first golf major wins by year, weeks at No. 1 in singles tennis, and cricket Test appearances. Each draws 26 players or drivers from a pool of 51. The source links may show newer totals.
 
 ## Play a specific date
 
@@ -30,6 +30,6 @@ GitHub Actions publishes the contents of `dist/` to GitHub Pages when those file
 
 ## Sampling answers
 
-When a source has more than 51 eligible answers, use `tools/sample_answers.py` to draw 51 distinct names without replacement during data preparation. Use a stable seed and commit the resulting rows so everyone plays the same sample. For related measurements, sample complete rows together. Check for excessive ties and verify that the daily draws still allow perfect runs.
+Each question uses 26 answers drawn from a fixed pool of 51 candidates. Every lower answer adds 4m to the bar. Tied answers share a height. The sampler favors familiar names where specified, keeps identical pools together, and requires every 20m landing to be reachable.
 
-To refresh mammal weight and sleep, download the [msleep CSV](https://vincentarelbundock.github.io/Rdatasets/csv/ggplot2/msleep.csv) and run `python3 tools/sample_mammals.py path/to/msleep.csv`.
+After changing candidate data or preferences, rebuild the selected IDs from the project root on macOS with `swift tools/candidates.swift | python3 tools/curate.py`. Commit the resulting `dist/answers.js` alongside the source snapshots.
