@@ -1,4 +1,4 @@
-# DescenTile
+# Mind the Drop
 
 [Play the daily challenge](https://edwardhdlu.github.io/mind-the-drop/)
 

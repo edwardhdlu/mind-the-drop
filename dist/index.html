@@ -7,13 +7,13 @@ summary{cursor:pointer;color:#215c7e;margin-top:9px}a{color:#165584}.hist{gap:1p
 #manual textarea{font:16px/1.5 system-ui;width:100%;padding:10px;border-radius:10px}
 </style><link rel="stylesheet" href="retro.css">
 <canvas id="land" aria-hidden="true"></canvas><script src="scenery.js"></script>
-<header><h1 aria-label="DescenTile"><svg viewBox="0 0 48 40" aria-hidden="true">
+<header><h1 aria-label="Mind the Drop"><svg viewBox="0 0 48 40" aria-hidden="true">
 <rect width="8" height="40" fill="#82f9df"/>
 <rect x="10" y="7" width="8" height="33" fill="#69dff8"/>
 <rect x="20" y="14" width="8" height="26" fill="#57b6ff"/>
 <rect x="30" y="21" width="8" height="19" fill="#688fff"/>
 <rect x="40" y="28" width="8" height="12" fill="#a08cff"/>
-</svg><span>DESCEN<strong>TILE</strong></span></h1><div class="row"><div class="row damage"><span id="hp" aria-hidden="true">♥</span><div class="meter" aria-hidden="true"><div id="fill"></div></div><b id="life" aria-live="polite">100 HP</b></div><button id="sound" aria-label="Sound effects" aria-pressed="true"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M1 9h5l7-6v18l-7-6H1Z"/><path fill="none" stroke="currentColor" stroke-width="2" id="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path stroke="currentColor" stroke-width="2" id="muted" d="m16 9 6 6m0-6-6 6"/></svg></button><button id="help" aria-label="How to play">How to play</button></div></header>
+</svg><span>MIND THE <strong>DROP</strong></span></h1><div class="row"><div class="row damage"><span id="hp" aria-hidden="true">♥</span><div class="meter" aria-hidden="true"><div id="fill"></div></div><b id="life" aria-live="polite">100 HP</b></div><button id="sound" aria-label="Sound effects" aria-pressed="true"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M1 9h5l7-6v18l-7-6H1Z"/><path fill="none" stroke="currentColor" stroke-width="2" id="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path stroke="currentColor" stroke-width="2" id="muted" d="m16 9 6 6m0-6-6 6"/></svg></button><button id="help" aria-label="How to play">How to play</button></div></header>
 <main><div id="world"><svg id="stage" viewBox="0 0 760 590" role="img" aria-label="A climber on a high ledge and five platform positions"></svg></div><aside id="card" aria-live="polite"></aside></main>
 <dialog id="manual"><h2>Copy your result</h2><p>Clipboard access is unavailable. Select and copy the text below.</p><textarea readonly rows="6" aria-label="Shareable result"></textarea><form method="dialog"><button class="cta">Done</button></form></dialog>
 <dialog id="rules" aria-labelledby="rules-title">
@@ -262,7 +262,7 @@ function ask(){
  const ordering=q.rows.slice().sort((a,b)=>a[1].localeCompare(b[1],'en'))
  const normalize=t=>t.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'')
  const name=r=>r[1]+(r[3]&&q.group==='films'?' ('+r[3]+')':'')
- card.innerHTML=head(i)+'<h2>'+title+'</h2><p>'+pickPrompt(q)+'</p>'+(remainingHP()?'<div class="row target"><span>Safe landing</span><b>'+Math.max(0,h-SAFE)+'–'+h+'m</b></div>':'')+'<form id="guess"><label class="entry"><input id="answer" type="search" autocomplete="off" placeholder="Search '+q.group+'" aria-label="Search '+q.group+'"></label><div id="choices" role="group" aria-label="Choose a '+q.noun+'"></div><button class="cta" id="lock" disabled>Lock in</button></form><p class="note">Target height: '+target+'m · Each answer below yours adds 2m.</p>'
+ card.innerHTML=head(i)+'<h2>'+title+'</h2><p>'+pickPrompt(q)+'</p>'+(remainingHP()?'<div class="row target"><span>Safe landing</span><b>'+Math.max(0,h-SAFE)+'–'+h+'m</b></div>':'')+'<form id="guess"><label class="entry"><input id="answer" type="search" autocomplete="off" placeholder="Search '+q.group+'" aria-label="Search '+q.group+'"></label><div id="choices" role="group" aria-label="Choose a '+q.noun+'"></div><button class="cta" id="lock" disabled>Lock in</button></form><p class="note">Target height: '+target+'m · Each answer below yours adds '+(100/(q.rows.length-1))+'m.</p>'
  let selected
  const field=$('answer'),list=$('choices'),lock=$('lock')
  function filter(){
@@ -373,7 +373,7 @@ function shareText(){
  const result=hp+' HP'+(hp===100?' · Perfect run!':hp===0?' · Ghost finish':'')
  const finishIcon=hp===100?'🏁⭐':hp?'🏁':'💀'
  const icons=records.map(r=>r.loss?'🟧':r.d<0?'🟦':'🟩')
- return ['DescenTile · '+date,result,icons.join('')+' '+finishIcon,'https://edwardhdlu.github.io/mind-the-drop/?date='+isoDay()].join('\n')
+ return ['Mind the Drop · '+date,result,icons.join('')+' '+finishIcon,'https://edwardhdlu.github.io/mind-the-drop/?date='+isoDay()].join('\n')
 }
 async function copyResult(event){
  const button=event.currentTarget,text=shareText()
