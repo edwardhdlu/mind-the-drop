@@ -292,7 +292,14 @@ function ask(){
 }
 function histogram(v,q){
  const rank=percentile(v,q.values)
- return '<div class="hist">'+q.values.map((n,i)=>'<i style="height:'+(10+90*Math.sqrt(n/q.values.at(-1)))+'%;background:'+(i*100/q.values.length<rank?'#458fb3':'#d4e3e7')+'"></i>').join('')+'<em style="left:'+rank+'%"></em></div><p class="note">'+q.values.filter(n=>n<v).length+' of the other '+q.values.length+' ranked lower.</p>'
+ // Include the chosen answer so the scale stays fixed across guesses.
+ const low=Math.min(v,q.values[0]),high=Math.max(v,q.values.at(-1))
+ function barHeight(n){
+  if(high===low)return 55
+  const fraction=(n-low)/(high-low)
+  return 10+90*(q.unit==='AD'?fraction:Math.sqrt(fraction))
+ }
+ return '<div class="hist">'+q.values.map((n,i)=>'<i style="height:'+barHeight(n)+'%;background:'+(i*100/q.values.length<rank?'#458fb3':'#d4e3e7')+'"></i>').join('')+'<em style="left:'+rank+'%"></em></div><p class="note">'+q.values.filter(n=>n<v).length+' of the other '+q.values.length+' ranked lower.</p>'
 }
 function positionGuide(guide,x,h){
  guide.setAttribute('transform',`translate(${x} ${Y(h)})`)
